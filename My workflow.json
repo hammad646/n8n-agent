@@ -1,0 +1,163 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        0
+      ],
+      "id": "cf85eaaf-5b27-49e6-ac84-40645c466b59",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "23bedca1-7f5d-45b8-984b-ec129e411be1",
+              "name": "topic",
+              "value": "cybersecurity",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        16,
+        0
+      ],
+      "id": "5e7a8d8c-046f-4a15-b064-601efae4ee7b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a PowerPoint generator AI.\n\nYou MUST return ONLY valid JSON.\n\nNo text, no markdown, no explanation.\n\nFormat:\n\n{\n  \"title\": \"Topic\",\n  \"slides\": [\n    {\n      \"title\": \"Slide title\",\n      \"points\": [\"point1\", \"point2\", \"point3\"]\n    }\n  ]\n}\n\nGenerate exactly 6 slides."
+            },
+            {
+              "content": "={{$json.topic}}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e8d9048e-ba8d-4f2e-beb5-7fa975c4df98",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "qkwnYbrWgAc0gvXE",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputItems = $input.all();\nconst topic = $(\"Edit Fields\").all()[0]?.json?.topic;\n\nconst pptContent = inputItems\n  .map((item) => {\n    const content = item?.json?.output[0]?.content;\n    return content.map((section) => section?.text).join(\"\\n\");\n  })\n  .join(\"\\n\");\n\nreturn [{ json: { topic, pptContent } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "b71ae332-1a64-4aca-bbdd-de9f52d8ca24",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "recid": 0
+      },
+      "type": "n8n-nodes-base.filemaker",
+      "typeVersion": 1,
+      "position": [
+        784,
+        0
+      ],
+      "id": "90489f38-726e-4957-aee4-eba23cbce9b0",
+      "name": "FileMaker"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "FileMaker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "9f351009-bca5-4f3b-a186-afbd12801a23",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8a533cfb1b87d5bf4ad912f864c0a08c57d6a03755d6d573953432213f64ab9c"
+  },
+  "nodeGroups": [],
+  "id": "EAo3yf2o4jMUAWNd",
+  "tags": []
+}
